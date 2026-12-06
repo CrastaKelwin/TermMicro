@@ -81,14 +81,6 @@ int main(void)
 
     uart_print("TermMicro UART Test\r\n");
     uart_print("Type something:\r\n");
-    __enable_irq();
+  
     while(1);
-    // while (1)
-    // {
-    //     char received = uart_receive();
-
-    //     /* Echo received character */
-    //     uart_transmit(received);
-    //     uart_transmit(received);
-    // }
 }
