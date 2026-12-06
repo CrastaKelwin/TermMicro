@@ -1,15 +1,16 @@
 #include "termmicro_ringbuffer.h"
+#include "termmicro_types.h"
 
 term_status_t ring_buffer_init(ring_buffer_t *rb, uint8_t *buffer, uint32_t size)
 {
     if(rb == NULL || buffer == NULL || size < 2)
-        return TERM_INVALID_PARAM;
+        return kTermInvalidParam;
     
-    rb->buffer = buffer
+    rb->buffer = buffer;
     rb->head = 0;
     rb->tail = 0;
     rb->size = size;
-    return TERM_OK;
+    return kTermOk;
 }
 
 ring_buffer_t ring_buffer_isempty()

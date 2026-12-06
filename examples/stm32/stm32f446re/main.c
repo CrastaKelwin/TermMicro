@@ -1,7 +1,12 @@
 #include "stm32f4xx.h"
 
+#include "termmicro.h"
+
 #define UART_BAUDRATE  115200U
 #define PCLK1_HZ       16000000U
+
+#define TERM_MICRO_BUFFER_SIZE 512U
+
 
 static void uart_init(void)
 {
@@ -36,16 +41,20 @@ static void uart_init(void)
     USART2->CR1 |= USART_CR1_TE | USART_CR1_RE | USART_CR1_UE |  USART_CR1_RXNEIE;
 }
 
-static void uart_transmit(char data)
+static term_status_t uart_transmit(uint8_t* data, uint32_t size)
 {
-    /* Wait until transmit data register is empty */
-    while (!(USART2->SR & USART_SR_TXE))
+    for(uint32_t index = 0; index < size; index++)
     {
+        /* Wait until transmit data register is empty */
+        while (!(USART2->SR & USART_SR_TXE))
+        {
+        }
+
+        USART2->DR = data[index];
     }
-
-    USART2->DR = (uint8_t)data;
+    return kTermOk;
 }
-
+#if 0
 static char uart_receive(void)
 {
     /* Wait until data is received */
@@ -55,21 +64,14 @@ static char uart_receive(void)
 
     return (char)USART2->DR;
 }
-
-static void uart_print(const char *str)
-{
-    while (*str)
-    {
-        uart_transmit(*str++);
-    }
-}
+#endif
 
 void USART2_IRQHandler(void)
 {
   if((USART2->SR & USART_SR_RXNE))
   {
-    uint8_t byte = USART2->DR;
-    uart_transmit(byte);
+    //uint8_t byte = USART2->DR;
+    // TODO: call handler
   }
 
 }
@@ -77,10 +79,12 @@ void USART2_IRQHandler(void)
 
 int main(void)
 {
+    uint8_t termmicro_buffer[TERM_MICRO_BUFFER_SIZE];
+    termmicro_t tm_config = {};
+
     uart_init();
 
-    uart_print("TermMicro UART Test\r\n");
-    uart_print("Type something:\r\n");
+    termmicro_init(&tm_config, termmicro_buffer, sizeof(termmicro_buffer), &uart_transmit);
   
     while(1);
 }

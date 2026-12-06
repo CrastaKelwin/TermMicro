@@ -8,12 +8,15 @@ CPU = -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard
 
 # Directories
 BUILD_DIR = build
+TERM_MICRO_INC_DIR = ../../../inc
+TERM_MICRO_SRC_DIR = ../../../src
 
 CMSIS_CORE   = ../../../external/CMSIS_6/CMSIS/Core/Include
 CMSIS_DEVICE = ../../../external/cmsis-device-f4/Include
 
 # Include paths
 INCLUDES = -I. \
+           -I$(TERM_MICRO_INC_DIR) \
            -I$(CMSIS_CORE) \
            -I$(CMSIS_DEVICE)
 
@@ -37,10 +40,12 @@ LDFLAGS = $(CPU) \
 # Source files
 C_SOURCES = main.c
 
+C_SOURCES += $(wildcard $(TERM_MICRO_SRC_DIR)/*.c)
+
 C_SOURCES += ../../../external/cmsis-device-f4/Source/Templates/system_stm32f4xx.c
 ASM_SOURCES = ../../../external/cmsis-device-f4/Source/Templates/gcc/startup_stm32f446xx.s 
 
-VPATH = .:../../../external/cmsis-device-f4/Source/Templates:../../../external/cmsis-device-f4/Source/Templates/gcc
+VPATH = .:$(TERM_MICRO_SRC_DIR):../../../external/cmsis-device-f4/Source/Templates:../../../external/cmsis-device-f4/Source/Templates/gcc
 
 OBJECTS = $(addprefix $(BUILD_DIR)/,$(notdir $(C_SOURCES:.c=.o)))
 OBJECTS += $(addprefix $(BUILD_DIR)/,$(notdir $(ASM_SOURCES:.s=.o)))

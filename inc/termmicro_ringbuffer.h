@@ -1,6 +1,7 @@
 #ifndef __TERMMICRO_RINGBUFFER_H__
 #define __TERMMICRO_RINGBUFFER_H__
 
+#include <stdint.h>
 
 typedef struct _ring_buffer_t
 {

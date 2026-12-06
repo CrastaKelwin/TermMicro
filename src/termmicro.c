@@ -1,12 +1,16 @@
 #include "termmicro.h"
 
-term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_size)
+static const char *startup_msg = "TermMicro UART Test\r\n"
+                                    "Type something:\r\n";
+
+term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_size, termmicro_write_fn write)
 {
-    if (tm == NULL || buffer == NULL || buffer_size == 0)
+    if (tm == NULL || buffer == NULL || buffer_size == 0 || write == NULL)
     {
-        return TERM_ERROR;
+        return kTermError;
     }
 
-    
-    return TERM_OK;
+    write((uint8_t *)startup_msg, sizeof(startup_msg));
+
+    return kTermOk;
 }

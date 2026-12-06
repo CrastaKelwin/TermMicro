@@ -3,15 +3,17 @@
 
 #include <stdint.h>
 
+#include "termmicro_ringbuffer.h"
+
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
 
 typedef enum {
-    TERM_OK = 0,
-    TERM_ERROR = -1,
-    TERM_TIMEOUT = -2
-    TERM_INVALID_PARAM = -3,
+    kTermOk = 0,
+    kTermError = -1,
+    kTermTimeout = -2,
+    kTermInvalidParam = -3,
 } term_status_t;
 
 
