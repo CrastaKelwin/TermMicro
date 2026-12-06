@@ -1,39 +1,82 @@
 #include "stm32f4xx.h"
 
-int main(void)
+#define UART_BAUDRATE  115200U
+#define PCLK1_HZ       16000000U
+
+static void uart_init(void)
 {
-    /* 1. Enable GPIOA peripheral clock */
+    /* Enable GPIOA clock */
     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
 
-    /* 2. Configure PA5 as output mode */
-    GPIOA->MODER &= ~(3U << (5U * 2U));
-    GPIOA->MODER |=  (1U << (5U * 2U));
+    /* Enable USART2 clock */
+    RCC->APB1ENR |= RCC_APB1ENR_USART2EN;
 
-    /* 3. Configure push-pull output */
-    GPIOA->OTYPER &= ~(1U << 5U);
+    /* Configure PA2 and PA3 as alternate function */
+    GPIOA->MODER &= ~((3U << 4U) | (3U << 6U));
+    GPIOA->MODER |=  ((2U << 4U) | (2U << 6U));
 
-    /* 4. Configure low-speed output */
-    GPIOA->OSPEEDR &= ~(3U << (5U * 2U));
+    /* Configure AF7 for PA2 and PA3 */
+    GPIOA->AFR[0] &= ~((0xFU << 8U) | (0xFU << 12U));
+    GPIOA->AFR[0] |=  ((7U << 8U) | (7U << 12U));
 
-    /* 5. Disable pull-up and pull-down */
-    GPIOA->PUPDR &= ~(3U << (5U * 2U));
+    /* Configure output type and speed */
+    GPIOA->OTYPER &= ~((1U << 2U) | (1U << 3U));
+    GPIOA->OSPEEDR |= ((2U << 4U) | (2U << 6U));
+
+    /* No pull-up or pull-down */
+    GPIOA->PUPDR &= ~((3U << 4U) | (3U << 6U));
+
+    /* Configure USART2 baud rate */
+    USART2->BRR = (PCLK1_HZ + (UART_BAUDRATE / 2U))
+                  / UART_BAUDRATE;
+
+    NVIC_EnableIRQ(USART2_IRQn);
+
+    /* Enable transmitter, receiver and USART */
+    USART2->CR1 |= USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
+}
+
+static void uart_transmit(char data)
+{
+    /* Wait until transmit data register is empty */
+    while (!(USART2->SR & USART_SR_TXE))
+    {
+    }
+
+    USART2->DR = (uint8_t)data;
+}
+
+static char uart_receive(void)
+{
+    /* Wait until data is received */
+    while (!(USART2->SR & USART_SR_RXNE))
+    {
+    }
+
+    return (char)USART2->DR;
+}
+
+static void uart_print(const char *str)
+{
+    while (*str)
+    {
+        uart_transmit(*str++);
+    }
+}
+
+int main(void)
+{
+    uart_init();
+
+    uart_print("TermMicro UART Test\r\n");
+    uart_print("Type something:\r\n");
 
     while (1)
     {
-        /* LED ON */
-        GPIOA->BSRR = (1U << 5U);
+        char received = uart_receive();
 
-        for (volatile uint32_t i = 0; i < 1000000U; i++)
-        {
-            __NOP();
-        }
-
-        /* LED OFF */
-        GPIOA->BSRR = (1U << (5U + 16U));
-
-        for (volatile uint32_t i = 0; i < 1000000U; i++)
-        {
-            __NOP();
-        }
+        /* Echo received character */
+        uart_transmit(received);
+        uart_transmit(received);
     }
 }
