@@ -38,7 +38,7 @@ LDFLAGS = $(CPU) \
 C_SOURCES = main.c
 
 C_SOURCES += ../../../external/cmsis-device-f4/Source/Templates/system_stm32f4xx.c
-ASM_SOURCES = ../../../external/cmsis-device-f4/Source/Template/startup_stm32f446xx.s
+ASM_SOURCES = ../../../external/cmsis-device-f4/Source/Templates/gcc/startup_stm32f446xx.s 
 
 VPATH = .:../../../external/cmsis-device-f4/Source/Templates:../../../external/cmsis-device-f4/Source/Templates/gcc
 
