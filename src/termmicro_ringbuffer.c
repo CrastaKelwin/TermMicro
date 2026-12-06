@@ -1,55 +1,64 @@
 #include "termmicro_ringbuffer.h"
 #include "termmicro_types.h"
 
-term_status_t ring_buffer_init(ring_buffer_t *rb, uint8_t *buffer, uint32_t size)
+bool ring_buffer_init(ring_buffer_t *rb, uint8_t *buffer, uint32_t size)
 {
-    if(rb == NULL || buffer == NULL || size < 2)
-        return kTermInvalidParam;
-    
+    if(rb == NULL || buffer == NULL || size < 2 || ((size & (size - 1)) != 0))
+    {
+        return false;
+    }
+
     rb->buffer = buffer;
     rb->head = 0;
     rb->tail = 0;
     rb->size = size;
-    return kTermOk;
+    return true;
 }
 
-term_status_t ring_buffer_isempty(ring_buffer_t *rb)
+static bool ring_buffer_isempty(ring_buffer_t *rb)
 {
-    if(rb == NULL)
-    {}
+    if(!rb)
+    {
+        return false;
+    }
+
+    return (rb->head == rb->tail);
 }
 
-term_status_t ring_buffer_isfull(ring_buffer_t *rb)
+static bool ring_buffer_isfull(ring_buffer_t *rb)
 {
+    if(!rb)
+    {
+        return true;
+    }
 
+    return (((rb->head + 1) & (rb->size - 1)) == rb->tail);
+}
+
+bool ring_buffer_push(ring_buffer_t *rb, uint8_t data)
+{
+    if(!rb || ring_buffer_isfull(rb))
+        return false;
+
+    rb->buffer[rb->head] = data;
     
+    rb->head = (rb->head + 1) & (rb->size - 1);
+
+    return true;
 }
 
-term_status_t ring_buffer_push(ring_buffer_t *rb, uint8_t data)
+bool ring_buffer_pop(ring_buffer_t *rb, uint8_t *byte)
 {
+    if(!rb || !byte)
+    {
+        return false;
+    }
 
-    if(ring_buffer_isfull(rb))
-        return kTermError;
-
-    rb->buffer[rb->head++] = data;
-    
-    if(rb->head >= rb->size)
-        rb->head = 0U;
-
-    rb->count++;
-}
-
-term_status_t ring_buffer_pop(ring_buffer_t *rb, uint8_t *byte)
-{
     if(ring_buffer_isempty(rb))
-        return kTermError;
+        return false;
 
-    *byte = rb->buffer[rb->tail++];
-
-    if(rb->tail >= rb->size)
-        rb->tail = 0U;
+    *byte = rb->buffer[rb->tail];
+    rb->tail = ((rb->tail + 1) & (rb->size - 1));
     
-    rb->count--;
-
-    
+    return true;
 }
