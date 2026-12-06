@@ -13,24 +13,43 @@ term_status_t ring_buffer_init(ring_buffer_t *rb, uint8_t *buffer, uint32_t size
     return kTermOk;
 }
 
-ring_buffer_t ring_buffer_isempty()
+term_status_t ring_buffer_isempty(ring_buffer_t *rb)
 {
-
+    if(rb == NULL)
+    {}
 }
 
-ring_buffer_t ring_buffer_isfull()
+term_status_t ring_buffer_isfull(ring_buffer_t *rb)
 {
 
     
 }
 
-ring_buffer_t ring_buffer_push()
+term_status_t ring_buffer_push(ring_buffer_t *rb, uint8_t data)
 {
 
+    if(ring_buffer_isfull(rb))
+        return kTermError;
 
+    rb->buffer[rb->head++] = data;
+    
+    if(rb->head >= rb->size)
+        rb->head = 0U;
+
+    rb->count++;
 }
 
-ring_buffer_t ring_buffer_pop()
+term_status_t ring_buffer_pop(ring_buffer_t *rb, uint8_t *byte)
 {
+    if(ring_buffer_isempty(rb))
+        return kTermError;
+
+    *byte = rb->buffer[rb->tail++];
+
+    if(rb->tail >= rb->size)
+        rb->tail = 0U;
+    
+    rb->count--;
+
     
 }

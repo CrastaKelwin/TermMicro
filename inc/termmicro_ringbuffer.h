@@ -9,6 +9,7 @@ typedef struct _ring_buffer_t
     uint32_t head;
     uint32_t tail;
     uint32_t size;
+    uint32_t count;
 
 } ring_buffer_t;
 

@@ -1,6 +1,6 @@
 #include "termmicro.h"
 
-static const char *startup_msg = "TermMicro UART Test\r\n"
+static const char startup_msg[] = "TermMicro UART Test\r\n"
                                     "Type something:\r\n";
 
 term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_size, termmicro_write_fn write)
