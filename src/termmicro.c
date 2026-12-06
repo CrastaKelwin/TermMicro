@@ -25,7 +25,7 @@ term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_s
 
 term_status_t termmicro_received(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_size)
 {
-    if(!tm || buffer || (buffer_size == 0))
+    if(!tm || !buffer || (buffer_size == 0))
     {
         return kTermInvalidParam;
     }
@@ -52,7 +52,7 @@ term_status_t termmicro_process(termmicro_t *tm)
     {
         tm->write(&tm->linear_buffer[tm->read_index],1);
 
-        if(tm->linear_buffer[tm->read_index] == '\n')
+        if(tm->linear_buffer[tm->read_index] == '\n' || tm->linear_buffer[tm->read_index] == '\r')
         {
             tm->write((uint8_t *)"\ncmd received\n",14);
         }
