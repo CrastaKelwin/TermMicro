@@ -64,7 +64,7 @@ static void uart_print(const char *str)
     }
 }
 
-static void USART2_IRQHandler(void)
+void USART2_IRQHandler(void)
 {
   if((USART2->SR & USART_SR_RXNE))
   {
