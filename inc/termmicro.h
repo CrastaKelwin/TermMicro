@@ -14,18 +14,33 @@
 
 #define VERSION_STR STRINGIFY(VERSION_MAJOR) "." STRINGIFY(VERSION_MINOR) "." STRINGIFY(VERSION_PATCH)
 
-typedef struct _termmicro_t
+#define MAX_ARG 10U
+
+typedef struct
+{
+    const char *cmd;
+    termmicro_callback_fn callback;
+    struct _cmd_list *next; 
+}cmd_list;
+
+typedef struct
 {
     ring_buffer_t rbuffer;
     uint8_t linear_buffer[512];
     uint32_t read_index;
     termmicro_write_fn write;
+    term_EOL_t eol_type;
+    cmd_list list;
 }termmicro_t;
 
 term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_size, termmicro_write_fn write);
 
 term_status_t termmicro_received(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_size);
 
-term_status_t termmicro_process(termmicro_t *tm);
+term_status_t termmicro_task(termmicro_t *tm);
+
+term_status_t termmicro_register_cmd(termmicro_t *tm, const uint8_t *cmd, termmicro_callback_fn callback);
+
+term_status_t termmicro_unregister_cmd(termmicro_t *tm, const uint8_t *cmd);
 
 #endif // __TERMMICRO_H__

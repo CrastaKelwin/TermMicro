@@ -86,5 +86,8 @@ int main(void)
 
     termmicro_init(&tm_config, termmicro_buffer, sizeof(termmicro_buffer), &uart_transmit);
   
-    while(1);
+    while(1)
+    {
+        termmicro_task(&tm_config);
+    }
 }

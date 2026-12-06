@@ -1,7 +1,15 @@
 #include "termmicro.h"
 
-static const char startup_msg[] = "Welcome to TermMicro version " VERSION_STR "\r\n"
-                                  "Type `help` to see the supported commnds\r\n";
+static const char *EOL[] = {"\n","\r","\r\n"};
+static const char startup_msg[] = "Welcome to TermMicro version " VERSION_STR;
+
+static void print_eol(termmicro_t *tm)
+{
+    for(uint8_t i = 0; EOL[tm->eol_type][i] != 0; i++)
+    {
+        tm->write((uint8_t *)&EOL[tm->eol_type][i],1);
+    }
+}
 
 term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_size, termmicro_write_fn write)
 {
@@ -17,11 +25,15 @@ term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_s
 
     tm->read_index = 0;
     tm->write = write;
+    tm->eol_type = kTermEOLCarriageReturnNewLine;
 
     tm->write((uint8_t *)startup_msg, sizeof(startup_msg));
+    print_eol(tm);
 
     return kTermOk;
 }
+
+
 
 term_status_t termmicro_received(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_size)
 {
@@ -41,7 +53,7 @@ term_status_t termmicro_received(termmicro_t *tm, uint8_t *buffer, uint32_t buff
     return kTermOk;
 }
 
-term_status_t termmicro_process(termmicro_t *tm)
+term_status_t termmicro_task(termmicro_t *tm)
 {
     if(!tm)
     {
@@ -50,15 +62,32 @@ term_status_t termmicro_process(termmicro_t *tm)
 
     while(ring_buffer_pop(&tm->rbuffer,&tm->linear_buffer[tm->read_index]))
     {
-        tm->write(&tm->linear_buffer[tm->read_index],1);
-
         if(tm->linear_buffer[tm->read_index] == '\n' || tm->linear_buffer[tm->read_index] == '\r')
         {
-            tm->write((uint8_t *)"\ncmd received\n",14);
+            print_eol(tm);
+            tm->read_index = 0;
         }
 
-        tm->read_index++;
+        if((tm->read_index + 1) == sizeof(tm->linear_buffer))
+        {
+            tm->write((uint8_t *)"Error:Input too long", sizeof("Error:Input too long"));
+            print_eol(tm);
+            tm->read_index = 0;
+            break;
+        }
+
+        tm->write(&tm->linear_buffer[tm->read_index++], 1);
     }
 
     return kTermOk;
+}
+
+term_status_t termmicro_register_cmd(termmicro_t *tm, const uint8_t *cmd, termmicro_callback_fn callback)
+{
+
+}
+
+term_status_t termmicro_unregister_cmd(termmicro_t *tm, const uint8_t *cmd)
+{
+
 }
