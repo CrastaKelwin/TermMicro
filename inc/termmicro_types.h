@@ -14,12 +14,13 @@ typedef enum {
     kTermError = -1,
     kTermTimeout = -2,
     kTermInvalidParam = -3,
+    kTermBufferOverflow = -4
 } term_status_t;
 
+typedef term_status_t (*termmicro_write_fn)(
+    uint8_t *data,
+    uint32_t length
+);
 
-typedef struct _termmicro_t
-{
-    ring_buffer_t rbuffer;
-}termmicro_t;
 
 #endif // __TERMMICRO_TYPES_H__

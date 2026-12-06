@@ -15,7 +15,50 @@ term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_s
         return kTermInvalidParam;
     }
 
-    write((uint8_t *)startup_msg, sizeof(startup_msg));
+    tm->read_index = 0;
+    tm->write = write;
+
+    tm->write((uint8_t *)startup_msg, sizeof(startup_msg));
+
+    return kTermOk;
+}
+
+term_status_t termmicro_received(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_size)
+{
+    if(!tm || buffer || (buffer_size == 0))
+    {
+        return kTermInvalidParam;
+    }
+
+    for (uint32_t i = 0; i < buffer_size; i++)
+    {
+        if(!ring_buffer_push(&tm->rbuffer, buffer[i]))
+        {
+            return kTermBufferOverflow;
+        }
+    }
+
+    return kTermOk;
+}
+
+term_status_t termmicro_process(termmicro_t *tm)
+{
+    if(!tm)
+    {
+        return kTermInvalidParam;
+    }
+
+    while(ring_buffer_pop(&tm->rbuffer,&tm->linear_buffer[tm->read_index]))
+    {
+        tm->write(&tm->linear_buffer[tm->read_index],1);
+
+        if(tm->linear_buffer[tm->read_index] == '\n')
+        {
+            tm->write((uint8_t *)"\ncmd received\n",14);
+        }
+
+        tm->read_index++;
+    }
 
     return kTermOk;
 }
