@@ -33,7 +33,7 @@ static void uart_init(void)
     NVIC_EnableIRQ(USART2_IRQn);
 
     /* Enable transmitter, receiver and USART */
-    USART2->CR1 |= USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
+    USART2->CR1 |= USART_CR1_TE | USART_CR1_RE | USART_CR1_UE |  USART_CR1_RXNEIE;
 }
 
 static void uart_transmit(char data)
@@ -64,19 +64,23 @@ static void uart_print(const char *str)
     }
 }
 
+void USART2_IRQHandler(void)
+{
+  if((USART2->SR & USART_SR_RXNE))
+  {
+    uint8_t byte = USART2->DR;
+    uart_transmit(byte);
+  }
+
+}
+
+
 int main(void)
 {
     uart_init();
 
     uart_print("TermMicro UART Test\r\n");
     uart_print("Type something:\r\n");
-
-    while (1)
-    {
-        char received = uart_receive();
-
-        /* Echo received character */
-        uart_transmit(received);
-        uart_transmit(received);
-    }
+  
+    while(1);
 }
