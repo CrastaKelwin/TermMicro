@@ -66,21 +66,21 @@ static char uart_receive(void)
 }
 #endif
 
+termmicro_t tm_config = {};
+
 void USART2_IRQHandler(void)
 {
   if((USART2->SR & USART_SR_RXNE))
   {
-    //uint8_t byte = USART2->DR;
-    // TODO: call handler
+    uint8_t byte = USART2->DR;
+    termmicro_received(&tm_config, &byte, 1);
   }
-
 }
 
 
 int main(void)
 {
     uint8_t termmicro_buffer[TERM_MICRO_BUFFER_SIZE];
-    termmicro_t tm_config = {};
 
     uart_init();
 
