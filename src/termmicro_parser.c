@@ -6,11 +6,16 @@ term_status_t termmicro_parse(termmicro_t *tm)
     uint8_t *argv[MAX_ARG];
     char arr[32] = "arg 0:";
     uint8_t argc = 0;
-    for(uint32_t index = 0; index < tm->read_index;index++)
+
+    tm->linear_buffer[tm->read_index] = "\0";
+    print_string(tm, tm->linear_buffer);
+    print_string(tm, "\n");
+
+    for(uint32_t index = 0; index < tm->read_index; index++)
     {
         if(tm->linear_buffer[index] != ' ')
         {
-            if(index == 0 || (tm->linear_buffer[index - 1]!=' '))
+            if(index == 0 || (tm->linear_buffer[index - 1] == ' '))
             {
                 argv[argc++] = &tm->linear_buffer[index];
             }
@@ -23,12 +28,13 @@ term_status_t termmicro_parse(termmicro_t *tm)
         
 
     }
+    
     for(uint32_t index = 0; index < argc; index++)
     {
         arr[4] += index;
         print_string(tm, arr);
         print_string(tm, argv[index]);
-        print_string(tm, "  ");
+        print_string(tm, "__");
         arr[4] -= index;
     }
     

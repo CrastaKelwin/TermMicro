@@ -26,7 +26,7 @@ term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_s
 
     tm->read_index = 0;
     tm->write = write;
-    tm->eol_type = kTermEOLCarriageReturn;
+    tm->eol_type = kTermEOLCarriageReturnNewLine;
 
     tm->write((uint8_t *)startup_msg, sizeof(startup_msg));
     print_eol(tm);
