@@ -63,13 +63,6 @@ term_status_t termmicro_task(termmicro_t *tm)
 
     while(ring_buffer_pop(&tm->rbuffer,&tm->linear_buffer[tm->read_index]))
     {
-        if(tm->linear_buffer[tm->read_index] == '\n' || tm->linear_buffer[tm->read_index] == '\r')
-        {
-            print_eol(tm);
-            termmicro_parse(tm);
-            tm->read_index = 0;
-        }
-
         if((tm->read_index + 1) == sizeof(tm->linear_buffer))
         {
             tm->write((uint8_t *)"Error:Input too long", sizeof("Error:Input too long"));
@@ -81,6 +74,12 @@ term_status_t termmicro_task(termmicro_t *tm)
         tm->write(&tm->linear_buffer[tm->read_index++], 1);
     }
 
+    if(tm->linear_buffer[tm->read_index-1] == '\n' || tm->linear_buffer[tm->read_index-1] == '\r')
+    {
+        print_string(tm, "\r\n");
+        termmicro_parse(tm);
+        tm->read_index = 0;
+    }
     return kTermOk;
 }
 
@@ -101,5 +100,6 @@ void print_string(termmicro_t *tm, const char *string)
         tm->write((uint8_t *)string, 1);
         string++;
     }
+    
     
 }

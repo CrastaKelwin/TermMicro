@@ -9,31 +9,35 @@ term_status_t termmicro_parse(termmicro_t *tm)
 
     tm->linear_buffer[tm->read_index] = '\0';
     print_string(tm, (const char *)tm->linear_buffer);
-    print_string(tm, "\n");
+
+    print_string(tm, "\r\nprocessing arguments\r\n");
 
     for(uint32_t index = 0; index < tm->read_index; index++)
     {
         if(tm->linear_buffer[index] != ' ')
         {
-            if(index == 0 || (tm->linear_buffer[index - 1] == ' '))
+            if(index == 0 || (tm->linear_buffer[index - 1] == '\0'))
             {
                 argv[argc++] = &tm->linear_buffer[index];
             }
         }
         else
         {
-            tm->linear_buffer[index] = 0;
+            tm->linear_buffer[index] = '\0';
         }
     }
-    
+    print_string(tm, "\r\nprinting arg\r\n");
+    print_string(tm, arr);
+    print_string(tm, "\r\nabcd\r\n");
     for(uint32_t index = 0; index < argc; index++)
     {
         arr[4] += index;
         print_string(tm, arr);
         print_string(tm, (const char *)argv[index]);
-        print_string(tm, "__");
+        
         arr[4] -= index;
     }
+    print_string(tm, "\r\nprocessing done\r\n");
 
     return kTermOk;
 }
