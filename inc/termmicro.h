@@ -43,4 +43,6 @@ term_status_t termmicro_register_cmd(termmicro_t *tm, const uint8_t *cmd, termmi
 
 term_status_t termmicro_unregister_cmd(termmicro_t *tm, const uint8_t *cmd);
 
+void print_string(termmicro_t *tm, const char *string);
+
 #endif // __TERMMICRO_H__

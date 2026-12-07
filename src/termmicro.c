@@ -1,4 +1,5 @@
 #include "termmicro.h"
+#include "termmicro_parser.h"
 
 static const char *EOL[] = {"\n","\r","\r\n"};
 static const char startup_msg[] = "Welcome to TermMicro version " VERSION_STR;
@@ -25,7 +26,7 @@ term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_s
 
     tm->read_index = 0;
     tm->write = write;
-    tm->eol_type = kTermEOLCarriageReturnNewLine;
+    tm->eol_type = kTermEOLCarriageReturn;
 
     tm->write((uint8_t *)startup_msg, sizeof(startup_msg));
     print_eol(tm);
@@ -65,6 +66,7 @@ term_status_t termmicro_task(termmicro_t *tm)
         if(tm->linear_buffer[tm->read_index] == '\n' || tm->linear_buffer[tm->read_index] == '\r')
         {
             print_eol(tm);
+            termmicro_parse(tm);
             tm->read_index = 0;
         }
 
@@ -90,4 +92,14 @@ term_status_t termmicro_register_cmd(termmicro_t *tm, const uint8_t *cmd, termmi
 term_status_t termmicro_unregister_cmd(termmicro_t *tm, const uint8_t *cmd)
 {
 
+}
+
+void print_string(termmicro_t *tm, const char *string)
+{
+    while(*string != '\0')
+    {
+        tm->write(string, 1);
+        string++;
+    }
+    
 }
