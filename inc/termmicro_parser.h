@@ -3,6 +3,6 @@
 
 #include "termmicro.h"
 
-
+term_status_t termmicro_parse(termmicro_t *tm);
 
 #endif // __TERMMICRO_PARSER_H__

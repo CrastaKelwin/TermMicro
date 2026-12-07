@@ -24,9 +24,6 @@ term_status_t termmicro_parse(termmicro_t *tm)
         {
             tm->linear_buffer[index] = 0;
         }
-        
-        
-
     }
     
     for(uint32_t index = 0; index < argc; index++)
@@ -37,9 +34,4 @@ term_status_t termmicro_parse(termmicro_t *tm)
         print_string(tm, "__");
         arr[4] -= index;
     }
-    
-    
-
-
-
 }

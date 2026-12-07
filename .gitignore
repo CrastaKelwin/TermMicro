@@ -54,3 +54,4 @@ dkms.conf
 # debug information files
 *.dwo
 examples/stm32/stm32f446re/build/**
+examples/host/build/**
