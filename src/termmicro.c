@@ -84,21 +84,21 @@ term_status_t termmicro_task(termmicro_t *tm)
     return kTermOk;
 }
 
-term_status_t termmicro_register_cmd(termmicro_t *tm, const uint8_t *cmd, termmicro_callback_fn callback)
-{
+// term_status_t termmicro_register_cmd(termmicro_t *tm, const uint8_t *cmd, termmicro_callback_fn callback)
+// {
 
-}
+// }
 
-term_status_t termmicro_unregister_cmd(termmicro_t *tm, const uint8_t *cmd)
-{
+// term_status_t termmicro_unregister_cmd(termmicro_t *tm, const uint8_t *cmd)
+// {
 
-}
+// }
 
 void print_string(termmicro_t *tm, const char *string)
 {
     while(*string != '\0')
     {
-        tm->write(string, 1);
+        tm->write((uint8_t *)string, 1);
         string++;
     }
     

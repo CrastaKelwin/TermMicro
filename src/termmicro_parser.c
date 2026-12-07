@@ -7,8 +7,8 @@ term_status_t termmicro_parse(termmicro_t *tm)
     char arr[32] = "arg 0:";
     uint8_t argc = 0;
 
-    tm->linear_buffer[tm->read_index] = "\0";
-    print_string(tm, tm->linear_buffer);
+    tm->linear_buffer[tm->read_index] = '\0';
+    print_string(tm, (const char *)tm->linear_buffer);
     print_string(tm, "\n");
 
     for(uint32_t index = 0; index < tm->read_index; index++)
@@ -30,8 +30,10 @@ term_status_t termmicro_parse(termmicro_t *tm)
     {
         arr[4] += index;
         print_string(tm, arr);
-        print_string(tm, argv[index]);
+        print_string(tm, (const char *)argv[index]);
         print_string(tm, "__");
         arr[4] -= index;
     }
+
+    return kTermOk;
 }
