@@ -25,6 +25,7 @@ int main(void)
   
     while(1)
     {
+        uint8_t eol ='\n';
         if (scanf("%511s", buff) != 1)
         {
             continue;
@@ -33,6 +34,7 @@ int main(void)
         {
             termmicro_received(&tm_config, &buff[i],1);
         }
+        termmicro_received(&tm_config, &eol,1);
         
         termmicro_task(&tm_config);
     }
