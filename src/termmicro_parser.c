@@ -1,5 +1,7 @@
 #include "termmicro_parser.h"
 #include "termmicro.h"
+#include <string.h>
+#include <stdio.h>
 
 term_status_t termmicro_parse(termmicro_t *tm)
 {
@@ -9,7 +11,9 @@ term_status_t termmicro_parse(termmicro_t *tm)
 
     tm->linear_buffer[tm->read_index] = '\0';
     print_string(tm, (const char *)tm->linear_buffer);
-
+    char buf[64];
+    sprintf(buf, "char count: %d", tm->read_index);
+    print_string(tm,buf);
     print_string(tm, "\r\nprocessing arguments\r\n");
 
     for(uint32_t index = 0; index < tm->read_index; index++)

@@ -1,3 +1,5 @@
+
+#include <stdio.h>
 #include "termmicro.h"
 #include "termmicro_parser.h"
 
@@ -71,7 +73,26 @@ term_status_t termmicro_task(termmicro_t *tm)
             break;
         }
 
-        tm->write(&tm->linear_buffer[tm->read_index++], 1);
+        tm->write(&tm->linear_buffer[tm->read_index], 1);
+
+        if(((tm->linear_buffer[tm->read_index] >= 'a') &&
+            (tm->linear_buffer[tm->read_index] <= 'z')) ||
+            ((tm->linear_buffer[tm->read_index] >= 'A') &&
+            (tm->linear_buffer[tm->read_index] <= 'Z')) ||
+            ((tm->linear_buffer[tm->read_index] >= '0') &&
+            (tm->linear_buffer[tm->read_index] <= '9')) ||
+            (tm->linear_buffer[tm->read_index] == '\r') ||
+            (tm->linear_buffer[tm->read_index] == '\n') ||
+            (tm->linear_buffer[tm->read_index] == ' ')
+        )
+        {
+            tm->read_index++;
+        }
+        else if(tm->linear_buffer[tm->read_index] == '\b' || tm->linear_buffer[tm->read_index] == 0x7f)
+        {
+            
+            tm->read_index--;
+        }
     }
 
     if(tm->linear_buffer[tm->read_index-1] == '\n' || tm->linear_buffer[tm->read_index-1] == '\r')
