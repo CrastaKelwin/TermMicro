@@ -18,7 +18,9 @@ term_status_t termmicro_parse(termmicro_t *tm)
 
     for(uint32_t index = 0; index < tm->read_index; index++)
     {
-        if(tm->linear_buffer[index] != ' ')
+        if((tm->linear_buffer[index] != ' ' )&& 
+        (tm->linear_buffer[index] != '\r') && 
+        (tm->linear_buffer[index] != '\n'))
         {
             if(index == 0 || (tm->linear_buffer[index - 1] == '\0'))
             {
@@ -44,7 +46,7 @@ term_status_t termmicro_parse(termmicro_t *tm)
     print_string(tm, "\r\nprocessing done\r\n");
     
     cmd_list *temp = tm->list;
-    while(temp->next!=NULL){
+    while(temp != NULL){
         if(strcmp(temp->cmd,argv[0]) == 0)
         {
             temp->callback(argc, argv);

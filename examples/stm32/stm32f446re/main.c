@@ -96,7 +96,7 @@ term_status_t led_cmd_callback(
     }
     else if(strcmp(argv[1],"off")==0)
     {
-    GPIOA->BSRR &= ~GPIO_BSRR_BS5;
+    GPIOA->BSRR |= GPIO_BSRR_BR5;
         
     }
 }
