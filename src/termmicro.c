@@ -1,5 +1,6 @@
 
 #include <stdio.h>
+#include <string.h>
 #include "termmicro.h"
 #include "termmicro_parser.h"
 
@@ -29,6 +30,7 @@ term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_s
     tm->read_index = 0;
     tm->write = write;
     tm->eol_type = kTermEOLCarriageReturnNewLine;
+    tm->list = NULL;
 
     tm->write((uint8_t *)startup_msg, sizeof(startup_msg));
     print_eol(tm);
@@ -104,15 +106,47 @@ term_status_t termmicro_task(termmicro_t *tm)
     return kTermOk;
 }
 
-// term_status_t termmicro_register_cmd(termmicro_t *tm, const uint8_t *cmd, termmicro_callback_fn callback)
-// {
+term_status_t termmicro_register_cmd(termmicro_t *tm,cmd_list* cmd_arg,  const uint8_t *cmd, termmicro_callback_fn callback)
+{
+    if(!tm || !callback || !cmd)
+    {
+        return kTermInvalidParam;
+    }
 
-// }
+    cmd_arg->callback = callback;
+    cmd_arg->cmd = cmd;
+    cmd_arg->next = NULL;
 
-// term_status_t termmicro_unregister_cmd(termmicro_t *tm, const uint8_t *cmd)
-// {
+    if(tm->list == NULL)
+    {
+        tm->list = cmd_arg;
+    }
+    else
+    {
+        cmd_list *temp = tm->list;
+        while(temp->next!=NULL){
+            temp = temp->next;
+        }
+        temp->next = cmd_arg;
+    }
+}
 
-// }
+term_status_t termmicro_unregister_cmd(termmicro_t *tm, const uint8_t *cmd)
+{
+    cmd_list *temp = tm->list, *prev = NULL;
+    while(temp!=NULL){
+        if(strcmp(temp->cmd,cmd) == 0)
+        {
+            if(prev)
+            prev->next = temp->next;
+            else
+            tm->list = NULL;
+            break; 
+        }
+        prev = temp;
+        temp= temp->next;
+    }
+}
 
 void print_string(termmicro_t *tm, const char *string)
 {

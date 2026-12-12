@@ -2,6 +2,9 @@
 
 #include "termmicro.h"
 
+#include <stdio.h>
+#include <string.h>
+
 #define UART_BAUDRATE  115200U
 #define PCLK1_HZ       16000000U
 
@@ -77,14 +80,44 @@ void USART2_IRQHandler(void)
   }
 }
 
+term_status_t led_cmd_callback(
+    int argc,
+    const char **argv
+)
+{
+    if(argc!=2)
+    return kTermInvalidParam;
+
+    if(strcmp(argv[1],"on")==0)
+    {
+    // 4. Turn LED ON by setting PA5 high
+    GPIOA->BSRR |= GPIO_BSRR_BS5;
+
+    }
+    else if(strcmp(argv[1],"off")==0)
+    {
+    GPIOA->BSRR &= ~GPIO_BSRR_BS5;
+        
+    }
+}
 
 int main(void)
 {
     uint8_t termmicro_buffer[TERM_MICRO_BUFFER_SIZE];
+    cmd_list led_cmd;
 
     uart_init();
+    
+    // 2. Configure PA5 as General-Purpose Output (01 in MODER5)
+    GPIOA->MODER &= ~GPIO_MODER_MODER5_Msk;
+    GPIOA->MODER |=  GPIO_MODER_MODER5_0;
+
+    // 3. Ensure Push-Pull output type (0 = push-pull, default at reset)
+    GPIOA->OTYPER &= ~GPIO_OTYPER_OT5;
 
     termmicro_init(&tm_config, termmicro_buffer, sizeof(termmicro_buffer), &uart_transmit);
+
+    termmicro_register_cmd(&tm_config,&led_cmd,"led",led_cmd_callback);
   
     while(1)
     {

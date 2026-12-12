@@ -16,7 +16,7 @@
 
 #define MAX_ARG 10U
 
-typedef struct
+typedef struct _cmd_list
 {
     const char *cmd;
     termmicro_callback_fn callback;
@@ -30,7 +30,7 @@ typedef struct
     uint32_t read_index;
     termmicro_write_fn write;
     term_EOL_t eol_type;
-    cmd_list list;
+    cmd_list* list;
 }termmicro_t;
 
 term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_size, termmicro_write_fn write);
@@ -39,7 +39,7 @@ term_status_t termmicro_received(termmicro_t *tm, uint8_t *buffer, uint32_t buff
 
 term_status_t termmicro_task(termmicro_t *tm);
 
-term_status_t termmicro_register_cmd(termmicro_t *tm, const uint8_t *cmd, termmicro_callback_fn callback);
+term_status_t termmicro_register_cmd(termmicro_t *tm, cmd_list* cmd_arg, const uint8_t *cmd, termmicro_callback_fn callback);
 
 term_status_t termmicro_unregister_cmd(termmicro_t *tm, const uint8_t *cmd);
 
