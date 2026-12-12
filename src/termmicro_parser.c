@@ -42,6 +42,15 @@ term_status_t termmicro_parse(termmicro_t *tm)
         arr[4] -= index;
     }
     print_string(tm, "\r\nprocessing done\r\n");
+    
+    cmd_list *temp = tm->list;
+    while(temp->next!=NULL){
+        if(strcmp(temp->cmd,argv[0]) == 0)
+        {
+            temp->callback(argc, argv);
+        }
+        temp= temp->next;
+    }
 
     return kTermOk;
 }
