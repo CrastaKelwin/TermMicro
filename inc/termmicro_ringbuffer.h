@@ -19,4 +19,3 @@ bool ring_buffer_push(ring_buffer_t *rb, uint8_t data);
 bool ring_buffer_init(ring_buffer_t *rb, uint8_t *buffer, uint32_t size);
 
 #endif // __TERMMICRO_RINGBUFFER_H__
-

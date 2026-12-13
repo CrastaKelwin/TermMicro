@@ -3,7 +3,7 @@
 
 bool ring_buffer_init(ring_buffer_t *rb, uint8_t *buffer, uint32_t size)
 {
-    if(rb == NULL || buffer == NULL || size < 2 || ((size & (size - 1)) != 0))
+    if (rb == NULL || buffer == NULL || size < 2 || ((size & (size - 1)) != 0))
     {
         return false;
     }
@@ -17,7 +17,7 @@ bool ring_buffer_init(ring_buffer_t *rb, uint8_t *buffer, uint32_t size)
 
 static bool ring_buffer_isempty(ring_buffer_t *rb)
 {
-    if(!rb)
+    if (!rb)
     {
         return false;
     }
@@ -27,7 +27,7 @@ static bool ring_buffer_isempty(ring_buffer_t *rb)
 
 static bool ring_buffer_isfull(ring_buffer_t *rb)
 {
-    if(!rb)
+    if (!rb)
     {
         return true;
     }
@@ -37,11 +37,11 @@ static bool ring_buffer_isfull(ring_buffer_t *rb)
 
 bool ring_buffer_push(ring_buffer_t *rb, uint8_t data)
 {
-    if(!rb || ring_buffer_isfull(rb))
+    if (!rb || ring_buffer_isfull(rb))
         return false;
 
     rb->buffer[rb->head] = data;
-    
+
     rb->head = (rb->head + 1) & (rb->size - 1);
 
     return true;
@@ -49,16 +49,16 @@ bool ring_buffer_push(ring_buffer_t *rb, uint8_t data)
 
 bool ring_buffer_pop(ring_buffer_t *rb, uint8_t *byte)
 {
-    if(!rb || !byte)
+    if (!rb || !byte)
     {
         return false;
     }
 
-    if(ring_buffer_isempty(rb))
+    if (ring_buffer_isempty(rb))
         return false;
 
     *byte = rb->buffer[rb->tail];
     rb->tail = ((rb->tail + 1) & (rb->size - 1));
-    
+
     return true;
 }

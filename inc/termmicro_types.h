@@ -9,7 +9,8 @@
 #define NULL ((void *)0)
 #endif
 
-typedef enum {
+typedef enum
+{
     kTermOk = 0,
     kTermError = -1,
     kTermTimeout = -2,
@@ -17,7 +18,8 @@ typedef enum {
     kTermBufferOverflow = -4
 } term_status_t;
 
-typedef enum {
+typedef enum
+{
     kTermEOLNewLine = 0,
     kTermEOLCarriageReturn = 1,
     kTermEOLCarriageReturnNewLine = 2,
@@ -25,12 +27,10 @@ typedef enum {
 
 typedef term_status_t (*termmicro_write_fn)(
     uint8_t *data,
-    uint32_t length
-);
+    uint32_t length);
 
 typedef term_status_t (*termmicro_callback_fn)(
     int argc,
-    const char **argv
-);
+    const char **argv);
 
 #endif // __TERMMICRO_TYPES_H__

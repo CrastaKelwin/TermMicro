@@ -22,8 +22,8 @@ typedef struct _cmd_list
 {
     const char *cmd;
     termmicro_callback_fn callback;
-    struct _cmd_list *next; 
-}cmd_list;
+    struct _cmd_list *next;
+} cmd_list;
 
 typedef struct
 {
@@ -32,9 +32,9 @@ typedef struct
     uint32_t read_index;
     termmicro_write_fn write;
     term_EOL_t eol_type;
-    cmd_list* list;
+    cmd_list *list;
     const char *prompt;
-}termmicro_t;
+} termmicro_t;
 
 term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_size, termmicro_write_fn write);
 
@@ -44,7 +44,7 @@ term_status_t termmicro_received(termmicro_t *tm, uint8_t *buffer, uint32_t buff
 
 term_status_t termmicro_task(termmicro_t *tm);
 
-term_status_t termmicro_register_cmd(termmicro_t *tm, cmd_list* cmd_arg, const char *cmd, termmicro_callback_fn callback);
+term_status_t termmicro_register_cmd(termmicro_t *tm, cmd_list *cmd_arg, const char *cmd, termmicro_callback_fn callback);
 
 term_status_t termmicro_unregister_cmd(termmicro_t *tm, const char *cmd);
 
