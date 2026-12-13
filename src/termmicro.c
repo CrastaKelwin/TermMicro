@@ -52,7 +52,7 @@ term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_s
 
     tm->write((uint8_t *)startup_msg, strlen(startup_msg));
     print_eol(tm);
-
+    termmiocro_write_prompt(tm);
     return kTermOk;
 }
 
