@@ -50,7 +50,7 @@ term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_s
     tm->list = NULL;
     tm->prompt = DEFAULT_PROMPT;
 
-    tm->write((uint8_t *)startup_msg, sizeof(startup_msg));
+    tm->write((uint8_t *)startup_msg, strlen(startup_msg));
     print_eol(tm);
 
     return kTermOk;
@@ -91,40 +91,44 @@ term_status_t termmicro_task(termmicro_t *tm)
             break;
         }
 
-        tm->write(&tm->linear_buffer[tm->read_index], 1);
+        char ch = tm->linear_buffer[tm->read_index];
 
-        if (((tm->linear_buffer[tm->read_index] >= 'a') &&
-             (tm->linear_buffer[tm->read_index] <= 'z')) ||
-            ((tm->linear_buffer[tm->read_index] >= 'A') &&
-             (tm->linear_buffer[tm->read_index] <= 'Z')) ||
-            ((tm->linear_buffer[tm->read_index] >= '0') &&
-             (tm->linear_buffer[tm->read_index] <= '9')) ||
-            (tm->linear_buffer[tm->read_index] == '\r') ||
-            (tm->linear_buffer[tm->read_index] == '\n') ||
-            (tm->linear_buffer[tm->read_index] == ' '))
+        if (((ch >= 'a') && (ch <= 'z')) ||
+            ((ch >= 'A') && (ch <= 'Z')) ||
+            ((ch >= '0') && (ch <= '9')) ||
+            (ch == '\r') || (ch == '\n') ||
+            (ch == ' ') || (ch == '.') || (ch == '_') || (ch == '-') ||
+            (ch == '=') || (ch == '/') || (ch == ',') || (ch == ':'))
         {
             tm->read_index++;
+            tm->write(&ch, 1);
         }
-        else if (tm->linear_buffer[tm->read_index] == '\b' || tm->linear_buffer[tm->read_index] == 0x7f)
+        else if (ch == '\b' || ch == 0x7f)
         {
-
-            tm->read_index--;
+            if (tm->read_index)
+            {
+                tm->read_index--;
+                tm->write(&ch, 1);
+            }
         }
     }
 
-    if (tm->linear_buffer[tm->read_index - 1] == '\n' || tm->linear_buffer[tm->read_index - 1] == '\r')
+    if (tm->read_index)
     {
-        print_string(tm, "\r\n");
-        termmicro_parse(tm);
-        tm->read_index = 0;
-        termmiocro_write_prompt(tm);
+        if (tm->linear_buffer[tm->read_index - 1] == '\n' || tm->linear_buffer[tm->read_index - 1] == '\r')
+        {
+            print_string(tm, "\r\n");
+            termmicro_parse(tm);
+            tm->read_index = 0;
+            termmiocro_write_prompt(tm);
+        }
     }
     return kTermOk;
 }
 
 term_status_t termmicro_register_cmd(termmicro_t *tm, cmd_list *cmd_arg, const char *cmd, termmicro_callback_fn callback)
 {
-    if (!tm || !callback || !cmd)
+    if (!tm || !callback || !cmd || !cmd_arg)
     {
         return kTermInvalidParam;
     }
@@ -158,9 +162,17 @@ term_status_t termmicro_unregister_cmd(termmicro_t *tm, const char *cmd)
         if (strcmp(temp->cmd, cmd) == 0)
         {
             if (prev)
+            {
                 prev->next = temp->next;
+            }
+            else if (tm->list->next != NULL)
+            {
+                tm->list = tm->list->next;
+            }
             else
+            {
                 tm->list = NULL;
+            }
             break;
         }
         prev = temp;
