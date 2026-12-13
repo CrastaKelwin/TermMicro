@@ -29,6 +29,7 @@ term_status_t termmicro_set_cmd_prompt(termmicro_t *tm, const char *buffer)
 void termmiocro_write_prompt(termmicro_t *tm)
 {
     tm->write((uint8_t*)tm->prompt,strlen(tm->prompt));
+    tm->write((uint8_t*)">",1);
 }
 
 term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_size, termmicro_write_fn write)
