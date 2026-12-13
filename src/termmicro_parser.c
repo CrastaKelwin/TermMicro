@@ -15,7 +15,7 @@ term_status_t termmicro_parse(termmicro_t *tm)
             (tm->linear_buffer[index] != '\r') &&
             (tm->linear_buffer[index] != '\n'))
         {
-            if (index == 0 || (tm->linear_buffer[index - 1] == '\0'))
+            if (((index == 0 && (tm->linear_buffer[index] != '\n') || (tm->linear_buffer[index - 1] == '\0'))))
             {
                 argv[argc++] = &tm->linear_buffer[index];
             }
@@ -37,10 +37,10 @@ term_status_t termmicro_parse(termmicro_t *tm)
         }
         temp = temp->next;
     }
-    if(!called)
+    if ((!called) && argc)
     {
-        tm->write(argv[0],strlen(argv[0]));
-        tm->write(": "DEFAULT_CMD_NOT_FOUND,strlen(DEFAULT_CMD_NOT_FOUND) + 2);
+        tm->write(argv[0], strlen(argv[0]));
+        tm->write(": " DEFAULT_CMD_NOT_FOUND, strlen(DEFAULT_CMD_NOT_FOUND) + 2);
     }
 
     return kTermOk;
