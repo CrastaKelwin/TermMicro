@@ -26,13 +26,21 @@ term_status_t termmicro_parse(termmicro_t *tm)
         }
     }
     cmd_list *temp = tm->list;
+    bool called = false;
     while (temp != NULL)
     {
         if (strcmp(temp->cmd, (char *)argv[0]) == 0)
         {
             temp->callback(argc, (const char **)argv);
+            called = true;
+            break;
         }
         temp = temp->next;
+    }
+    if(!called)
+    {
+        tm->write(argv[0],strlen(argv[0]));
+        tm->write(": "DEFAULT_CMD_NOT_FOUND,strlen(DEFAULT_CMD_NOT_FOUND) + 2);
     }
 
     return kTermOk;

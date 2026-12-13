@@ -16,6 +16,7 @@
 
 #define DEFAULT_PROMPT "cmd"
 
+#define DEFAULT_CMD_NOT_FOUND "command not found"
 #define MAX_ARG 10U
 
 typedef struct _cmd_list
