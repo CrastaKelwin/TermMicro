@@ -25,15 +25,6 @@ term_status_t termmicro_parse(termmicro_t *tm)
             tm->linear_buffer[index] = '\0';
         }
     }
-    for (uint32_t index = 0; index < argc; index++)
-    {
-        arr[4] += index;
-        print_string(tm, arr);
-        print_string(tm, (const char *)argv[index]);
-
-        arr[4] -= index;
-    }
-
     cmd_list *temp = tm->list;
     while (temp != NULL)
     {
