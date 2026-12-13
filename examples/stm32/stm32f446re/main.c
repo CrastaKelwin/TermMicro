@@ -96,15 +96,19 @@ term_status_t led_cmd_callback(
     }
     else if (strcmp(argv[1], "state") == 0)
     {
-        tm_config.write((uint8_t*)"LED is ", 7);
+        tm_config.write((uint8_t *)"LED is ", 7);
         if (GPIOA->IDR & GPIO_IDR_ID5)
         {
-            tm_config.write((uint8_t*)"On", 2);
+            tm_config.write((uint8_t *)"On\r\n", 4);
         }
         else
         {
-            tm_config.write((uint8_t*)"Off", 3);
+            tm_config.write((uint8_t *)"Off\r\n", 5);
         }
+    }
+    else
+    {
+        tm_config.write("Invalid arg: led on|off|state\r\n", 18);
     }
 
     return kTermOk;
