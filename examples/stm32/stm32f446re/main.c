@@ -108,7 +108,7 @@ term_status_t led_cmd_callback(
     }
     else
     {
-        tm_config.write("Invalid arg: led on|off|state\r\n", 18);
+        tm_config.write("Invalid arg: led on|off|state\r\n", 31);
     }
 
     return kTermOk;
