@@ -15,6 +15,22 @@ static void print_eol(termmicro_t *tm)
     }
 }
 
+term_status_t termmicro_set_cmd_prompt(termmicro_t *tm, const char *buffer)
+{
+    if(!tm || !buffer)
+    {
+        return kTermInvalidParam;
+    }
+
+    tm->prompt = buffer;
+    return kTermOk;
+}
+
+void termmiocro_write_prompt(termmicro_t *tm)
+{
+    tm->write((uint8_t*)tm->prompt,strlen(tm->prompt));
+}
+
 term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_size, termmicro_write_fn write)
 {
     if (tm == NULL || buffer == NULL || buffer_size == 0 || write == NULL)
@@ -31,13 +47,13 @@ term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_s
     tm->write = write;
     tm->eol_type = kTermEOLCarriageReturnNewLine;
     tm->list = NULL;
+    tm->prompt = DEFAULT_PROMPT;
 
     tm->write((uint8_t *)startup_msg, sizeof(startup_msg));
     print_eol(tm);
 
     return kTermOk;
 }
-
 
 
 term_status_t termmicro_received(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_size)
@@ -102,11 +118,12 @@ term_status_t termmicro_task(termmicro_t *tm)
         print_string(tm, "\r\n");
         termmicro_parse(tm);
         tm->read_index = 0;
+        termmiocro_write_prompt(tm);
     }
     return kTermOk;
 }
 
-term_status_t termmicro_register_cmd(termmicro_t *tm,cmd_list* cmd_arg,  const uint8_t *cmd, termmicro_callback_fn callback)
+term_status_t termmicro_register_cmd(termmicro_t *tm,cmd_list* cmd_arg,  const char *cmd, termmicro_callback_fn callback)
 {
     if(!tm || !callback || !cmd)
     {
@@ -129,9 +146,11 @@ term_status_t termmicro_register_cmd(termmicro_t *tm,cmd_list* cmd_arg,  const u
         }
         temp->next = cmd_arg;
     }
+
+    return kTermOk;
 }
 
-term_status_t termmicro_unregister_cmd(termmicro_t *tm, const uint8_t *cmd)
+term_status_t termmicro_unregister_cmd(termmicro_t *tm, const char *cmd)
 {
     cmd_list *temp = tm->list, *prev = NULL;
     while(temp!=NULL){
@@ -146,6 +165,8 @@ term_status_t termmicro_unregister_cmd(termmicro_t *tm, const uint8_t *cmd)
         prev = temp;
         temp= temp->next;
     }
+
+    return kTermOk;
 }
 
 void print_string(termmicro_t *tm, const char *string)

@@ -99,6 +99,8 @@ term_status_t led_cmd_callback(
     GPIOA->BSRR |= GPIO_BSRR_BR5;
         
     }
+    
+    return kTermOk;
 }
 
 int main(void)

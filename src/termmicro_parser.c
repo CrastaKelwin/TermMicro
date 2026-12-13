@@ -12,7 +12,7 @@ term_status_t termmicro_parse(termmicro_t *tm)
     tm->linear_buffer[tm->read_index] = '\0';
     print_string(tm, (const char *)tm->linear_buffer);
     char buf[64];
-    sprintf(buf, "char count: %d", tm->read_index);
+    sprintf(buf, "char count: %ld", tm->read_index);
     print_string(tm,buf);
     print_string(tm, "\r\nprocessing arguments\r\n");
 
@@ -47,9 +47,9 @@ term_status_t termmicro_parse(termmicro_t *tm)
     
     cmd_list *temp = tm->list;
     while(temp != NULL){
-        if(strcmp(temp->cmd,argv[0]) == 0)
+        if(strcmp(temp->cmd,(char *)argv[0]) == 0)
         {
-            temp->callback(argc, argv);
+            temp->callback(argc, (const char **)argv);
         }
         temp= temp->next;
     }
