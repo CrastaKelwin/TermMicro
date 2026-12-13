@@ -1,5 +1,5 @@
-#ifndef __TERMMICRO_H__
-#define __TERMMICRO_H__
+#ifndef TERMMICRO_H
+#define TERMMICRO_H
 
 #include "termmicro_types.h"
 
@@ -8,32 +8,32 @@
 #define STRINGIFY(value) STRINGIFY_IMPL(value)
 #endif
 
-#define VERSION_MAJOR 0
-#define VERSION_MINOR 0
-#define VERSION_PATCH 0
+#define TERMMICRO_VERSION_MAJOR 0
+#define TERMMICRO_VERSION_MINOR 0
+#define TERMMICRO_VERSION_PATCH 0
 
-#define VERSION_STR STRINGIFY(VERSION_MAJOR) "." STRINGIFY(VERSION_MINOR) "." STRINGIFY(VERSION_PATCH)
+#define TERMMICRO_VERSION_STR STRINGIFY(TERMMICRO_VERSION_MAJOR) "." STRINGIFY(TERMMICRO_VERSION_MINOR) "." STRINGIFY(TERMMICRO_VERSION_PATCH)
 
-#define DEFAULT_PROMPT "cmd"
+#define TERMMICRO_DEFAULT_PROMPT "cmd"
 
-#define DEFAULT_CMD_NOT_FOUND "command not found\r\n"
-#define MAX_ARG 10U
+#define TERMMICRO_DEFAULT_CMD_NOT_FOUND "command not found\r\n"
+#define TERMMICRO_MAX_ARG 10U
 
-typedef struct _cmd_list
+typedef struct termmicro_cmd_list
 {
     const char *cmd;
     termmicro_callback_fn callback;
-    struct _cmd_list *next;
-} cmd_list;
+    struct termmicro_cmd_list *next;
+} termmicro_cmd_list_t;
 
 typedef struct
 {
-    ring_buffer_t rbuffer;
-    uint8_t linear_buffer[512];
-    uint32_t read_index;
+    termmicro_ring_buffer_t rbuffer;
+    char command_buffer[512];
+    uint32_t command_length;
     termmicro_write_fn write;
-    term_EOL_t eol_type;
-    cmd_list *list;
+    term_eol_t eol_type;
+    termmicro_cmd_list_t *list;
     const char *prompt;
 } termmicro_t;
 
@@ -45,10 +45,10 @@ term_status_t termmicro_received(termmicro_t *tm, uint8_t *buffer, uint32_t buff
 
 term_status_t termmicro_task(termmicro_t *tm);
 
-term_status_t termmicro_register_cmd(termmicro_t *tm, cmd_list *cmd_arg, const char *cmd, termmicro_callback_fn callback);
+term_status_t termmicro_register_cmd(termmicro_t *tm, termmicro_cmd_list_t *cmd_arg, const char *cmd, termmicro_callback_fn callback);
 
 term_status_t termmicro_unregister_cmd(termmicro_t *tm, const char *cmd);
 
-void print_string(termmicro_t *tm, const char *string);
+void termmicro_print_string(termmicro_t *tm, const char *string);
 
-#endif // __TERMMICRO_H__
+#endif // TERMMICRO_H

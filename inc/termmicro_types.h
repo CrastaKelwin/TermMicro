@@ -1,5 +1,5 @@
-#ifndef __TERMMICRO_TYPES_H__
-#define __TERMMICRO_TYPES_H__
+#ifndef TERMMICRO_TYPES_H
+#define TERMMICRO_TYPES_H
 
 #include <stdint.h>
 
@@ -23,7 +23,7 @@ typedef enum
     kTermEOLNewLine = 0,
     kTermEOLCarriageReturn = 1,
     kTermEOLCarriageReturnNewLine = 2,
-} term_EOL_t;
+} term_eol_t;
 
 typedef term_status_t (*termmicro_write_fn)(
     uint8_t *data,
@@ -33,4 +33,4 @@ typedef term_status_t (*termmicro_callback_fn)(
     int argc,
     const char **argv);
 
-#endif // __TERMMICRO_TYPES_H__
+#endif // TERMMICRO_TYPES_H

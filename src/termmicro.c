@@ -4,14 +4,14 @@
 #include "termmicro.h"
 #include "termmicro_parser.h"
 
-static const char *EOL[] = {"\n", "\r", "\r\n"};
-static const char startup_msg[] = "Welcome to TermMicro version " VERSION_STR;
+static const char *eol[] = {"\n", "\r", "\r\n"};
+static const char startup_msg[] = "Welcome to TermMicro version " TERMMICRO_VERSION_STR;
 
-static void print_eol(termmicro_t *tm)
+static void termmicro_print_eol(termmicro_t *tm)
 {
-    for (uint8_t i = 0; EOL[tm->eol_type][i] != 0; i++)
+    for (uint8_t i = 0; eol[tm->eol_type][i] != 0; i++)
     {
-        tm->write((uint8_t *)&EOL[tm->eol_type][i], 1);
+        tm->write((uint8_t *)&eol[tm->eol_type][i], 1);
     }
 }
 
@@ -26,7 +26,7 @@ term_status_t termmicro_set_cmd_prompt(termmicro_t *tm, const char *buffer)
     return kTermOk;
 }
 
-void termmiocro_write_prompt(termmicro_t *tm)
+void termmicro_write_prompt(termmicro_t *tm)
 {
     tm->write((uint8_t *)tm->prompt, strlen(tm->prompt));
     tm->write((uint8_t *)">", 1);
@@ -39,21 +39,21 @@ term_status_t termmicro_init(termmicro_t *tm, uint8_t *buffer, uint32_t buffer_s
         return kTermInvalidParam;
     }
 
-    if (!ring_buffer_init(&tm->rbuffer, buffer, buffer_size))
+    if (!termmicro_ring_buffer_init(&tm->rbuffer, buffer, buffer_size))
     {
         return kTermInvalidParam;
     }
 
-    tm->read_index = 0;
+    tm->command_length = 0;
     tm->write = write;
     tm->eol_type = kTermEOLCarriageReturnNewLine;
     tm->list = NULL;
-    tm->prompt = DEFAULT_PROMPT;
-    
-    print_eol(tm);
+    tm->prompt = TERMMICRO_DEFAULT_PROMPT;
+
+    termmicro_print_eol(tm);
     tm->write((uint8_t *)startup_msg, strlen(startup_msg));
-    print_eol(tm);
-    termmiocro_write_prompt(tm);
+    termmicro_print_eol(tm);
+    termmicro_write_prompt(tm);
     return kTermOk;
 }
 
@@ -66,7 +66,7 @@ term_status_t termmicro_received(termmicro_t *tm, uint8_t *buffer, uint32_t buff
 
     for (uint32_t i = 0; i < buffer_size; i++)
     {
-        if (!ring_buffer_push(&tm->rbuffer, buffer[i]))
+        if (!termmicro_ring_buffer_push(&tm->rbuffer, buffer[i]))
         {
             return kTermBufferOverflow;
         }
@@ -82,18 +82,19 @@ term_status_t termmicro_task(termmicro_t *tm)
         return kTermInvalidParam;
     }
 
-    while (ring_buffer_pop(&tm->rbuffer, &tm->linear_buffer[tm->read_index]))
+    while (termmicro_ring_buffer_pop(&tm->rbuffer, (uint8_t *)&tm->command_buffer[tm->command_length]))
     {
-        if ((tm->read_index + 1) == sizeof(tm->linear_buffer))
+        if ((tm->command_length + 1) == sizeof(tm->command_buffer))
         {
             tm->write((uint8_t *)"Error:Input too long", sizeof("Error:Input too long"));
-            print_eol(tm);
-            tm->read_index = 0;
+            termmicro_print_eol(tm);
+            tm->command_length = 0;
             break;
         }
 
-        char ch = tm->linear_buffer[tm->read_index];
+        char ch = tm->command_buffer[tm->command_length];
 
+        /* a-z, A-Z, 0-9, /r, /n,  ._-=/,:*/
         if (((ch >= 'a') && (ch <= 'z')) ||
             ((ch >= 'A') && (ch <= 'Z')) ||
             ((ch >= '0') && (ch <= '9')) ||
@@ -101,33 +102,33 @@ term_status_t termmicro_task(termmicro_t *tm)
             (ch == ' ') || (ch == '.') || (ch == '_') || (ch == '-') ||
             (ch == '=') || (ch == '/') || (ch == ',') || (ch == ':'))
         {
-            tm->read_index++;
-            tm->write(&ch, 1);
+            tm->command_length++;
+            tm->write((uint8_t *)&ch, 1);
+            if (tm->command_length)
+            {
+                if (tm->command_buffer[tm->command_length - 1] == '\n' || tm->command_buffer[tm->command_length - 1] == '\r')
+                {
+                    termmicro_print_string(tm, "\r\n"); /* force to new line*/
+                    termmicro_parse(tm);
+                    tm->command_length = 0;
+                    termmicro_write_prompt(tm);
+                }
+            }
         }
         else if (ch == '\b' || ch == 0x7f)
         {
-            if (tm->read_index)
+            if (tm->command_length)
             {
-                tm->read_index--;
-                tm->write(&ch, 1);
+                tm->command_length--;
+                tm->write((uint8_t *)&ch, 1);
             }
         }
     }
 
-    if (tm->read_index)
-    {
-        if (tm->linear_buffer[tm->read_index - 1] == '\n' || tm->linear_buffer[tm->read_index - 1] == '\r')
-        {
-            print_string(tm, "\r\n");
-            termmicro_parse(tm);
-            tm->read_index = 0;
-            termmiocro_write_prompt(tm);
-        }
-    }
     return kTermOk;
 }
 
-term_status_t termmicro_register_cmd(termmicro_t *tm, cmd_list *cmd_arg, const char *cmd, termmicro_callback_fn callback)
+term_status_t termmicro_register_cmd(termmicro_t *tm, termmicro_cmd_list_t *cmd_arg, const char *cmd, termmicro_callback_fn callback)
 {
     if (!tm || !callback || !cmd || !cmd_arg)
     {
@@ -144,7 +145,7 @@ term_status_t termmicro_register_cmd(termmicro_t *tm, cmd_list *cmd_arg, const c
     }
     else
     {
-        cmd_list *temp = tm->list;
+        termmicro_cmd_list_t *temp = tm->list;
         while (temp->next != NULL)
         {
             temp = temp->next;
@@ -157,7 +158,7 @@ term_status_t termmicro_register_cmd(termmicro_t *tm, cmd_list *cmd_arg, const c
 
 term_status_t termmicro_unregister_cmd(termmicro_t *tm, const char *cmd)
 {
-    cmd_list *temp = tm->list, *prev = NULL;
+    termmicro_cmd_list_t *temp = tm->list, *prev = NULL;
     while (temp != NULL)
     {
         if (strcmp(temp->cmd, cmd) == 0)
@@ -183,7 +184,7 @@ term_status_t termmicro_unregister_cmd(termmicro_t *tm, const char *cmd)
     return kTermOk;
 }
 
-void print_string(termmicro_t *tm, const char *string)
+void termmicro_print_string(termmicro_t *tm, const char *string)
 {
     while (*string != '\0')
     {

@@ -1,21 +1,21 @@
-#ifndef __TERMMICRO_RINGBUFFER_H__
-#define __TERMMICRO_RINGBUFFER_H__
+#ifndef TERMMICRO_RINGBUFFER_H
+#define TERMMICRO_RINGBUFFER_H
 
 #include <stdint.h>
 #include <stdbool.h>
 
-typedef struct _ring_buffer_t
+typedef struct termmicro_ring_buffer
 {
     uint8_t *buffer;
     uint32_t head;
     uint32_t tail;
     uint32_t size;
-} ring_buffer_t;
+} termmicro_ring_buffer_t;
 
-bool ring_buffer_pop(ring_buffer_t *rb, uint8_t *byte);
+bool termmicro_ring_buffer_pop(termmicro_ring_buffer_t *rb, uint8_t *byte);
 
-bool ring_buffer_push(ring_buffer_t *rb, uint8_t data);
+bool termmicro_ring_buffer_push(termmicro_ring_buffer_t *rb, uint8_t data);
 
-bool ring_buffer_init(ring_buffer_t *rb, uint8_t *buffer, uint32_t size);
+bool termmicro_ring_buffer_init(termmicro_ring_buffer_t *rb, uint8_t *buffer, uint32_t size);
 
-#endif // __TERMMICRO_RINGBUFFER_H__
+#endif // TERMMICRO_RINGBUFFER_H

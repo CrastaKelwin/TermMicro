@@ -113,7 +113,7 @@ term_status_t led_cmd_callback(
 int main(void)
 {
     uint8_t termmicro_buffer[TERM_MICRO_BUFFER_SIZE];
-    cmd_list led_cmd;
+    termmicro_cmd_list_t led_cmd;
 
     uart_init();
 

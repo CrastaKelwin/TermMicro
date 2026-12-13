@@ -1,8 +1,8 @@
-#ifndef __TERMMICRO_PARSER_H__
-#define __TERMMICRO_PARSER_H__
+#ifndef TERMMICRO_PARSER_H
+#define TERMMICRO_PARSER_H
 
 #include "termmicro.h"
 
 term_status_t termmicro_parse(termmicro_t *tm);
 
-#endif // __TERMMICRO_PARSER_H__
+#endif // TERMMICRO_PARSER_H

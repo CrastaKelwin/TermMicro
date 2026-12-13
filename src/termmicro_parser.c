@@ -10,27 +10,27 @@ term_status_t termmicro_parse(termmicro_t *tm)
         return kTermInvalidParam;
     }
 
-    if (tm->read_index >= sizeof(tm->linear_buffer))
+    if (tm->command_length >= sizeof(tm->command_buffer))
     {
         return kTermBufferOverflow;
     }
 
-    const char *argv[MAX_ARG];
+    const char *argv[TERMMICRO_MAX_ARG];
     uint8_t argc = 0;
     bool too_many_args = false;
 
-    tm->linear_buffer[tm->read_index] = '\0';
-    for (uint32_t index = 0; index < tm->read_index; index++)
+    tm->command_buffer[tm->command_length] = '\0';
+    for (uint32_t index = 0; index < tm->command_length; index++)
     {
-        if ((tm->linear_buffer[index] != ' ') &&
-            (tm->linear_buffer[index] != '\r') &&
-            (tm->linear_buffer[index] != '\n'))
+        if ((tm->command_buffer[index] != ' ') &&
+            (tm->command_buffer[index] != '\r') &&
+            (tm->command_buffer[index] != '\n'))
         {
-            if (index == 0 || tm->linear_buffer[index - 1] == '\0')
+            if (index == 0 || tm->command_buffer[index - 1] == '\0')
             {
-                if (argc < MAX_ARG)
+                if (argc < TERMMICRO_MAX_ARG)
                 {
-                    argv[argc++] = (char *)&tm->linear_buffer[index];
+                    argv[argc++] = &tm->command_buffer[index];
                 }
                 else
                 {
@@ -41,17 +41,17 @@ term_status_t termmicro_parse(termmicro_t *tm)
         }
         else
         {
-            tm->linear_buffer[index] = '\0';
+            tm->command_buffer[index] = '\0';
         }
     }
 
     if (too_many_args)
     {
-        print_string(tm, "too many arguments\r\n");
+        termmicro_print_string(tm, "too many arguments\r\n");
         return kTermError;
     }
 
-    cmd_list *temp = tm->list;
+    termmicro_cmd_list_t *temp = tm->list;
     bool called = false;
     if (argc)
     {
@@ -59,12 +59,12 @@ term_status_t termmicro_parse(termmicro_t *tm)
         {
             if (strcmp(temp->cmd, (char *)argv[0]) == 0)
             {
-                term_status_t status = temp->callback(argc, (const char **)argv);
+                term_status_t status = temp->callback(argc, argv);
                 called = true;
 
                 if (status != kTermOk)
                 {
-                    print_string(tm, "command failed\r\n");
+                    termmicro_print_string(tm, "command failed\r\n");
                     return status;
                 }
                 break;
@@ -75,8 +75,8 @@ term_status_t termmicro_parse(termmicro_t *tm)
 
     if ((!called) && argc)
     {
-        print_string(tm, argv[0]);
-        print_string(tm, ": " DEFAULT_CMD_NOT_FOUND);
+        termmicro_print_string(tm, argv[0]);
+        termmicro_print_string(tm, ": " TERMMICRO_DEFAULT_CMD_NOT_FOUND);
     }
 
     return kTermOk;
